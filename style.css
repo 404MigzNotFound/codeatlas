@@ -197,3 +197,116 @@ hr{border:0;border-bottom:1px solid var(--line);margin:21px 0}
 }
 @media(max-width:420px){.tabs svg{display:none}.tabs button{padding:0 10px}#open{gap:3px}header .divider{display:none}}
 @media(max-height:650px){#summary{display:none}#hints{display:none}.controls button{min-height:30px}.controls{bottom:10px}#timeline{bottom:6px}header{height:50px}}
+
+/* Workspace, alternate projections and on-device reports */
+.brand{padding:0}
+.brand:hover{color:#caf3ff;background:none}
+#ask,#tools,#health{font-size:13px;gap:7px}
+#ask{color:#c3b7ff}
+#weather{position:absolute;inset:0 auto auto 0;pointer-events:none;width:auto;height:auto}
+#mini{position:absolute;bottom:19px;left:18px;width:120px;height:96px;background:#0a1426ed;border:1px solid #415370;border-radius:10px;cursor:crosshair;padding:5px}
+#scenePicker{left:var(--space);top:var(--space);padding:4px 6px 4px 12px;display:flex;align-items:center;gap:1px;color:#c6dbff}
+#scenePicker select{font-size:13px;font-weight:550;background:transparent;border:none;height:32px;max-width:150px}
+select option{background:#15253a;color:#e4efff}
+.closed #scenePicker{left:calc(var(--space) + 50px)}
+#stage:has(#mini:not([hidden])) #scenePicker{top:var(--space)}
+#stage:has(#timeline:not([hidden])) #mini{bottom:185px}
+#stage:has(#timeline:not([hidden])) .controls{bottom:176px}
+#options{max-height:calc(100% - 88px);overflow:auto;width:254px}
+#options #save{margin-top:9px}
+#options .row button{padding:0 5px}
+#options label{margin:10px 0}
+#street{display:flex;bottom:20px;left:50%;transform:translateX(-50%);padding:5px;gap:2px}
+#street button{min-height:44px;min-width:44px;touch-action:none}
+#stage.walking :is(#hints,#guidance,.controls,#scenePicker){display:none}
+#memo{left:var(--space);top:78px;padding:10px;max-width:min(300px,75%);white-space:normal;text-align:left;overflow-wrap:anywhere}
+#timeActions{justify-content:space-between;overflow:auto}
+#timeActions button{font-size:12px;min-height:32px;padding:0 9px;color:#c9dcfb}
+#timeActions #play{background:#274a80}
+#timeActions #record{color:#ffb3ac}
+#timeline{padding-top:1px}#timeActions button[aria-pressed=true]{background:#2b4265}
+#lesson{left:16px;bottom:52px;width:min(306px,90%);padding:16px;z-index:6}
+#lesson h3{font-size:17px;color:white;margin-top:4px}
+#lesson p{color:#c3d4eb}
+#stage:has(#timeline:not([hidden])) #lesson{bottom:175px}
+#lesson .primary{min-width:80px}
+#content .row.wrap,.wrap{flex-wrap:wrap}
+#content .row{margin:10px 0}
+#content select{max-width:100%}
+#content textarea{font:inherit;color:inherit;background:#0a1423;border-radius:8px;padding:10px;resize:vertical;width:100%;border:1px solid #324466;margin-top:10px}
+#content .hero{width:100%;display:block;margin:10px 0 20px;border-radius:12px}
+#content .columns{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow-wrap:anywhere;font-size:13px}
+.columns>div,.columns>pre{min-width:0}
+.columns select{display:block;margin:7px 0;width:100%}
+#content .fileRow{margin:3px 0}
+#content .fileRow small{margin-left:auto;font-size:11px;color:#a7bee2}
+#content .finding{border-top:1px solid var(--line);margin:10px 0;padding-top:12px}
+#content .finding summary{cursor:pointer;color:#c6dafa;font-size:14px}
+#content .diagram svg{display:block;width:100%;height:auto;max-height:460px}
+#content .column{min-width:0}
+#content pre .keyword{color:#c2a5ff;font-weight:500}
+#content pre .literal{color:#8ce8b8;font-weight:400}
+#content pre .comment{color:#8da5bb;font-weight:400}
+.added{background:#1a4b3f;color:#aafad9}.modified{background:#5c4223;color:#ffd394}.removed{background:#502139;color:#ffb9b9}
+.compareList .columns div{padding:6px}
+#detail .samples{flex-wrap:wrap}
+#detail .samples button{padding:0 8px}
+#detail .row h2{max-width:calc(100% - 62px)}
+#detail .row .dot{flex:none}
+@media(min-width:851px) and (max-width:1310px){
+  #stage:has(#detail:not([hidden])) #scenePicker{top:auto;bottom:var(--space)}
+  #stage:has(#detail:not([hidden])) .controls{bottom:65px}
+  #stage:has(#detail:not([hidden])) :is(#mini,#hints){display:none}
+  #stage:has(#detail:not([hidden])) #guidance{bottom:68px}
+  #stage:has(#detail:not([hidden])) .tabs button{padding:0 9px}
+}
+@media(max-width:1130px){
+  #ask span,#tools span,#health span{display:none}
+  #scenePicker,.closed #scenePicker{left:var(--space);bottom:var(--space);top:auto}
+  #stage:has(#mini:not([hidden])) #scenePicker{top:auto}
+  #mini{bottom:78px}
+  #hints{display:none}
+  #guidance{bottom:70px}
+}
+@media(min-width:851px) and (max-width:1000px){
+  #stage:has(#detail:not([hidden])) .tabs svg{display:none}
+  #stage:has(#detail:not([hidden])) #layers{top:68px}
+}
+@media(max-width:850px){
+  #help,#share{display:none}
+  #stage:has(#detail:not([hidden])) #scenePicker{display:none}
+  #lesson{top:115px;bottom:auto}
+  #stage:has(#timeline:not([hidden])) #lesson{bottom:auto}
+}
+@media(max-width:630px){
+  header #ask,header #health{display:none}
+  header #tools{width:40px;min-height:44px}
+  #stage #scenePicker{bottom:12px;left:50%;transform:translateX(-50%);height:42px}
+  #stage #scenePicker select{font-size:14px}
+  #hints{display:none}
+  .controls{bottom:62px;padding:1px}
+  #guidance{bottom:116px}
+  #mini{bottom:125px;width:86px;height:70px}
+  #stage:has(#detail:not([hidden])) #mini{display:none}
+  #lesson{top:64px;padding:10px;left:8px}
+  #lesson p{margin:5px 0}
+  #timeActions{gap:2px}
+  #timeActions button{padding:0 4px;font-size:11.5px}
+  #detail .samples button{height:36px}
+  #content .columns select{font-size:14px}
+  #content .codeDiff pre{padding:3px 0;font-size:11px}
+  #content .codeDiff pre span{width:31px;padding-right:4px}
+  #content .row #explain{padding:0 8px}
+  #content:has(#explain)>.row{flex-wrap:wrap}
+  #stage.walking:has(#detail:not([hidden])) #street{bottom:50%}
+}
+@media(max-width:355px){#open span{display:none}#timeActions button{font-size:10px}}
+@media(max-height:540px){#scenePicker{bottom:auto;top:57px;left:12px}.controls{bottom:8px}}
+@media print{
+  body,html{height:auto;overflow:visible;background:white;color:#15233b}
+  header,main,footer,#reader>.row button,.noPrint,#openDialog{display:none!important}
+  #reader[open]{position:static;margin:0;padding:0;display:block;overflow:visible;max-height:none;width:100%;background:white;border:none;box-shadow:none;color:black}
+  #reader::backdrop{background:none}
+  #reader #content :is(p,h3){color:#15233b}
+  #content .diagram{break-inside:avoid}
+}

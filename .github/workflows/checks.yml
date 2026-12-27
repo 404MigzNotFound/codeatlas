@@ -1,0 +1,21 @@
+name: CodeAtlas checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node --test tests/*.test.mjs
+      - run: node scripts/benchmark.mjs
+      - run: node --check extension/extension.cjs && node --check sw.js

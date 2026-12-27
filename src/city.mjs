@@ -1,3 +1,7 @@
+import {renderView} from './views.mjs';
+import {motion,skies,street} from './motion.mjs';
+import {districts,Towers} from './performance.mjs';
+import {heat} from './intelligence.mjs';
 import {langColors,lang,fmt} from './analysis.mjs';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -66,18 +70,19 @@ export class City {
     this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false});
     this.tip=tip;this.choose=choose;this.labels=true;this.metric='size';this.mode='city';
     this.points=new Map();this.hits=[];this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.reset();
-    this.controls();
+    this.view="city";this.reset();
+    this.controls();motion(this);
     new ResizeObserver(()=>this.resize()).observe(canvas);
     this.resize();
   }
   reset(){
+    this.stop?.();if(this.walk)this.street(false);
     this.angle=.66;this.pitch=.54;this.zoom=1;this.panX=0;this.panY=0;
     this.draw();
   }
   resize(){
     const {clientWidth:w,clientHeight:h}=this.canvas;
-    const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(4800000/(w*h)));
+    const ratio=Math.min(devicePixelRatio||1,this.cap||2,Math.sqrt(4800000/(w*h)));
     if(!w||!h)return;
     this.W=w;this.H=h;this.ratio=ratio;
     this.canvas.width=Math.round(w*ratio);this.canvas.height=Math.round(h*ratio);
@@ -85,13 +90,21 @@ export class City {
     this.draw();
   }
   set(groups){
-    this.groups=groups;this.scene=layout(groups,this.metric);
+    this.groups=groups;
+    this.clustered=groups.reduce((n,g)=>n+g.files.length,0)>1200;
+    const visible=districts(groups,this.selected);
+    this.scene=layout(visible,this.metric);
     this.hover=null;this.tip.hidden=true;
     if(!this.reduced&&!this.started){this.born=performance.now();this.started=true;}
     this.draw();
   }
   draw(){
-    if(!this.pending)this.pending=requestAnimationFrame(()=>{this.pending=null;this.render()});
+    if(!this.pending)this.pending=requestAnimationFrame(()=>{this.pending=null;
+      const t=performance.now();this.render();
+      if(this.points.size){
+        this.slow=performance.now()-t>21?(this.slow||0)+1:0;
+        if(this.slow>=4&&this.ratio>1){this.cap=1;this.resize()}
+      }else if(this.cap){this.cap=null;this.slow=0;this.resize()}});
   }
   zoomBy(factor,x=this.W/2,y=this.H/2){
     const z=clamp(this.zoom*factor,.32,9),k=z/this.zoom;
@@ -146,11 +159,12 @@ export class City {
       if(Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>4)drag=true;
       if(!drag)return;
       points.set(e.pointerId,[e.clientX,e.clientY]);el.style.cursor='grabbing';
+      if(this.walk){this.walk.angle-=dx*.006;this.draw();return}
       if(points.size===2){
         const [a,b]=points.values(),r=Math.hypot(a[0]-b[0],a[1]-b[1]);
         if(dist&&r)this.zoomBy(r/dist);dist=r;
         this.panX+=dx/2;this.panY+=dy/2;
-      }else if(e.shiftKey||e.buttons!==1||this.moveMode){
+      }else if(this.view==='area'||this.view==='plan'||e.shiftKey||e.buttons!==1||this.moveMode){
         this.panX+=dx;this.panY+=dy;
       }else{
         this.angle-=dx*.007;
@@ -167,6 +181,7 @@ export class City {
       clear();
     };
     el.onkeydown=e=>{
+      if(this.walk)return;
       const actions={ArrowLeft:()=>this.angle+=.12,ArrowRight:()=>this.angle-=.12,
         ArrowUp:()=>this.pitch=clamp(this.pitch+.06,.16,.995),ArrowDown:()=>this.pitch=clamp(this.pitch-.06,.16,.995),
         '+':()=>this.zoomBy(1.2),'=':()=>this.zoomBy(1.2),'-':()=>this.zoomBy(.83),'0':()=>this.reset()};
@@ -175,10 +190,14 @@ export class City {
   }
   render(){
     if(!this.W||!this.scene)return;
+    this.routes=[];
+    if(this.walk)return street(this);
+    if(this.view!=='city'&&this.mode!=='history')return renderView(this);
     const {ctx:g,W,H,scene,angle,pitch,mode,selected,hover}=this;
     const {lots,blocks,w,d}=scene;
+    const focus=selected||hover;
     const co=Math.cos(angle),si=Math.sin(angle),up=Math.sqrt(1-pitch*pitch);
-    const vertical=mode==='history'?116:0;
+    const vertical=mode==='history'?160:0;
     const available=H-vertical;
     const rear=Math.hypot(w,d)*pitch/2;
     // Keep the camera stable while orbiting. Fit the actual skyline at home.
@@ -193,8 +212,19 @@ export class City {
     const cx=W/2+this.panX,cy=available/2+S*(top-bottom)/2+this.panY+(padTop-padBottom)/2;
     const progress=this.born==null?1:clamp((performance.now()-this.born)/640,0,1);
     if(progress<1)this.draw();else this.born=null;
-    const rise=b=>progress===1?b.h:b.h*(1-Math.pow(1-clamp(progress*1.22-(b.seed%100)/500,0,1),3));
+    const elapsed=this.morph?Math.min(1,(performance.now()-this.morph.start)/650):1;
+    if(elapsed<1)this.draw();
+    const rise=b=>{
+      if(this.morph){
+        const state=this.morph.states.get(b.file.path);
+        if(state==='added')return b.h*(.05+.95*elapsed);
+        if(state==='removed')return b.h*(1-.92*elapsed);
+        if(state==='modified')return b.h*(1+.18*Math.sin(Math.PI*elapsed));
+      }
+      return progress===1?b.h:b.h*(1-Math.pow(1-clamp(progress*1.22-(b.seed%100)/500,0,1),3));
+    };
     const proj=(x,y,z=0)=>[cx+(x*co-y*si)*S,cy+((x*si+y*co)*pitch-z*up)*S];
+    this.project=proj;
     const depth=o=>o.x*si+o.y*co;
     const path=(a,close=false)=>{
       g.beginPath();g.moveTo(...a[0]);for(let i=1;i<a.length;i++)g.lineTo(...a[i]);if(close)g.closePath();
@@ -211,7 +241,8 @@ export class City {
     const front=si>0?(co>0?2:1):(co>0?3:0);
     const back=(front+2)%4,left=(front+1)%4,right=(front+3)%4;
     const bg=g.createRadialGradient(W*.5,H*.44,0,W*.5,H*.45,Math.max(W,H)*.75);
-    bg.addColorStop(0,'#192b47');bg.addColorStop(.57,'#0c182a');bg.addColorStop(1,'#070d18');
+    const sky=skies[this.light];
+    bg.addColorStop(0,sky[0]);bg.addColorStop(.57,sky[1]);bg.addColorStop(1,sky[2]);
     g.fillStyle=bg;g.fillRect(0,0,W,H);
     const span=Math.hypot(W+Math.abs(this.panX),H+Math.abs(this.panY))/pitch,step=clamp(S*1.16,27,85);
     g.save();g.translate(cx,cy);g.scale(1,pitch);g.rotate(angle);
@@ -247,6 +278,10 @@ export class City {
             line(p(t),p(t+.13),i%3<1?'#ffbc74':'#91e6ff',1.65);
           }
         }
+        if(!focus&&mode==='city'){
+          const b1=proj(x-w/2,y+d/2+.115,0),b2=proj(x+w/2,y+d/2+.115,0);
+          this.routes.push([b1,b2,0,color]);
+        }
         const a=corners(x,y,w-.14,d-.14,.105);
         for(let i=0;i<4;i++){
           const u=a[i],v=a[(i+1)%4];
@@ -255,11 +290,10 @@ export class City {
       }
     }
     const map=new Map(),placed=[];
-    const focus=selected||hover;
     const linked=focus?new Set([focus,...focus.in,...focus.out]):null;
-    const match=f=>!this.query||f.path.toLowerCase().includes(this.query);
-    const shade=(f)=>mode==='history'?(changes[this.change?.get(f.path)]||'#446080'):
-      this.byLanguage?(langColors[lang(f.path)]||'#9babc9'):f.group.color;
+    const match=f=>!this.query||f.path.toLowerCase().includes(this.query)||f.members?.some(m=>m.path.toLowerCase().includes(this.query));
+    const shade=(f)=>mode==='history'?(this.authorTint&&this.change?.has(f.path)?this.authorTint:changes[this.change?.get(f.path)||f.members?.map(x=>this.change?.get(x.path)).find(Boolean)]||'#446080'):
+      this.heat?heat(f.stats?.score):this.byLanguage?(langColors[lang(f.path)]||'#9babc9'):f.group.color;
     for(const lot of lots){
       const {x,y,w,d,h,file}=lot;
       map.set(file,proj(x,y,rise(lot)+.11));
@@ -270,6 +304,21 @@ export class City {
       }
     }
     lots.sort((a,b)=>depth(a)-depth(b));
+    let gpu=false;
+    if(lots.length>360&&!this.noGL){
+      try{
+        this.gpu??=new Towers();
+        const rows=[];
+        for(const lot of lots){
+          const {x,y,w,d,file}=lot,[sx,sy]=map.get(file);
+          if(sx+S*(w+d)<0||sx-S*(w+d)>W||sy+S*(lot.h+w+d)<0||sy-S*(w+d)>H)continue;
+          const color=focus===file||hover===file?'#ffffff':!match(file)||linked&&!linked.has(file)?'#344e70':shade(file);
+          const rgb=parseInt(color.slice(1),16);
+          rows.push(x,y,w,d,rise(lot),(rgb>>16)/255,((rgb>>8)&255)/255,(rgb&255)/255);
+        }
+        this.gpu.draw(g,rows,[W,H,cx,cy,S,co,si,pitch,this.ratio]);gpu=true;
+      }catch{this.noGL=true;this.gpu?.dispose();this.gpu=null}
+    }else if(this.gpu){this.gpu.dispose();this.gpu=null}
     for(const lot of lots){
       const {x,y,w,d,file,seed}=lot,h=rise(lot),active=focus===file||hover===file;
       const a=corners(x,y,w,d,h+.11),b=corners(x,y,w,d,.11);
@@ -277,6 +326,9 @@ export class City {
       const muted=!match(file)||linked&&!linked.has(file)&&!active;
       let color=active?'#e4faff':shade(file);
       if(muted)color='#344e70';
+      const poly=[a[back],a[right],b[right],b[front],b[left],a[left]];
+      this.hits.push({file,poly,left:a[left][0],right:a[right][0],top:a[back][1],bottom:b[front][1]});
+      if(gpu)continue;
       const tone=t=>mix(color,t);
       for(const [index,level] of [[left,.58],[right,.34]]){
         const l=a[index],r=a[front],bottom=b[front][1];
@@ -307,7 +359,21 @@ export class City {
       polygon(a,color,muted?color:'#ffffff88',.95);
       if(rich&&w*S>12&&d*S>12&&!muted){
         polygon(corners(x,y,w*.78,d*.78,h+.12),tone(.74),color,.75);
-        if(seed%3!==0){
+        const ext=lang(file.path);
+        if(['JSON','SQL','YAML'].includes(ext)){
+          for(let i=0;i<3;i++){
+            const p=proj(x,y,h+.16+.085*i);g.beginPath();g.ellipse(...p,w*S*.26,d*S*pitch*.26,0,0,Math.PI*2);
+            g.fillStyle=tone(.55+.13*i);g.fill();g.strokeStyle=color;g.stroke();
+          }
+        }else if(/(?:api|route|server)/i.test(file.path)){
+          for(const sign of [-1,1]){
+            const p=proj(x+sign*w*.21,y,h+.48);
+            line(proj(x+sign*w*.21,y,h+.1),p,color,2);dot(p,2,'#fff2da');
+          }
+        }else if(['CSS','HTML','Vue','Svelte'].includes(ext)||/component|^ui\//i.test(file.path)){
+          base(x,y,w*.65,d*.65,h+.22,.11,tone(.85),tone(.58),color);
+          base(x,y,w*.36,d*.36,h+.34,.12,color,tone(.67),tone(.95));
+        }else if(seed%3!==0){
           const s=seed%3===1?.45:.62;
           base(x,y,w*s,d*s,h+.21,.09,tone(.98),tone(.48),tone(.89));
         }else polygon(corners(x,y,w*.52,d*.52,h+.13),tone(.53),tone(.9));
@@ -316,8 +382,6 @@ export class City {
           line(proj(x,y,h+.19),tip,'#c6e8ff',1.15);dot(tip,2.9,'#ff7e7777');dot(tip,1.45,'#ffe5bb');
         }
       }
-      const poly=[a[back],a[right],b[right],b[front],b[left],a[left]];
-      this.hits.push({file,poly,left:a[left][0],right:a[right][0],top:a[back][1],bottom:b[front][1]});
       if(active){path(poly,true);g.strokeStyle='#fff';g.lineWidth=2;g.stroke();}
     }
     // Edges are drawn after buildings so the path between two roofs stays visible.
@@ -327,6 +391,7 @@ export class City {
         if(focus&&focus!==file&&focus!==other||!map.has(other)||drawn++>(focus?120:160))continue;
         const a=map.get(file),b=map.get(other),lift=clamp(Math.abs(a[0]-b[0])*.24,35,166);
         const color=focus?(focus===file?'#6df8fc':'#ffce77'):file.group.color;
+        this.routes.push([a,b,lift,color]);
         g.beginPath();g.moveTo(...a);
         g.bezierCurveTo(a[0],a[1]-lift,b[0],b[1]-lift,...b);
         g.lineWidth=focus?1.85:1.1;g.strokeStyle=color+(focus?'dd':'5c');g.stroke();
@@ -358,5 +423,6 @@ export class City {
         label(block.group.key||'root',anchor,this.byLanguage||mode==='history'?'#95b9e8':block.group.color);
       }
     }
+    this.effects();
   }
 }

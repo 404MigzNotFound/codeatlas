@@ -24,7 +24,8 @@
 <text x="55" y="192" font-size="68" font-weight="700" letter-spacing="-3">CodeAtlas</text>
 <text x="60" y="240" fill="#b2c9e9" font-size="24">Explore your repository as a 3D city.</text>
 </g>
-<g transform="translate(817 60)"><path d="M0 0 253 126 0 252-253 126Z" fill="#0d1929" stroke="#526f92" stroke-width="2"/>
+<g transform="translate(817 60)">
+<animateTransform attributeName="transform" type="translate" values="817 60;817 53;817 60" dur="6s" repeatCount="indefinite"/><path d="M0 0 253 126 0 252-253 126Z" fill="#0d1929" stroke="#526f92" stroke-width="2"/>
 <use href="#tower" color="#56d8ff" transform="translate(-22 7) scale(0.53 0.18)"/>
 <use href="#tower" color="#56d8ff" transform="translate(-41 10) scale(0.49 0.30)"/>
 <use href="#tower" color="#56d8ff" transform="translate(1 16) scale(0.54 0.22)"/>
@@ -127,4 +128,6 @@
 <use href="#tower" color="#8ca6d6" transform="translate(67 176) scale(0.51 0.65)"/>
 <use href="#tower" color="#ea8790" transform="translate(10 203) scale(0.71 0.33)"/>
 <use href="#tower" color="#b8dd73" transform="translate(32 185) scale(0.66 0.82)"/>
+<path id="route" d="M-134 103Q-62-72 0 60T150 110" fill="none" stroke="#9affed" stroke-opacity=".65" stroke-width="1.4"/>
+<circle r="3.2" fill="white"><animateMotion dur="3.5s" repeatCount="indefinite" path="M-134 103Q-62-72 0 60T150 110"/></circle>
 </g></svg>

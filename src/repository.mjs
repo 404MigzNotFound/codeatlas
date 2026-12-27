@@ -1,6 +1,7 @@
-import {parseRepo,canRead,canScan,inspect} from './analysis.mjs';
+import {analyzer} from './performance.mjs';
+import {parseRepo,canRead,canScan} from './analysis.mjs';
 
-export const MAX_FILES=3000, MAX_TEXT=512*1024;
+export const MAX_FILES=100000, MAX_TEXT=512*1024;
 const excluded=/(?:^|\/)(?:\.git|node_modules|__MACOSX|\.venv|\.next|__pycache__|\.env(?:\..*)?|\.DS_Store)(?:\/|$)|\.(?:pem|key|p12)$/i;
 
 export function demo(data){
@@ -14,7 +15,7 @@ export function demo(data){
   return {...data,demo:true,stats:new Map(data.analysis)};
 }
 
-async function api(name,part,signal){
+export async function api(name,part,signal){
   const response=await fetch('https://api.github.com/repos/'+name+part,{signal,credentials:'omit'});
   if(response.status===403||response.status===429)throw Error('GitHub request limit reached. Open a local folder or ZIP, or try again later.');
   if(response.status===404)throw Error('Repository or revision not found. Check the public GitHub URL.');
@@ -27,10 +28,24 @@ export async function remote(value,signal){
   const name=parseRepo(value);
   const [meta,log]=await Promise.all([api(name,'',signal),api(name,'/commits?per_page=20',signal)]);
   if(!log.length)throw Error('No commits to display.');
-  const hist=log.map(({sha,commit})=>({sha,msg:commit.message.split('\n')[0].slice(0,180),date:commit.author.date}));
+  const hist=log.map(({sha,author,commit})=>({sha,author:author?.login||commit.author.name,msg:commit.message.split('\n')[0].slice(0,180),date:commit.author.date}));
   const repo={name,hist,branch:meta.default_branch,stats:new Map()};
   await revision(repo,0,signal);
   return repo;
+}
+// Shared comparisons may predate the initial page of commits.
+export async function sharedRevisions(repo,params,signal){
+  if(repo.local||repo.demo||params.get('mode')!=='history')return;
+  const extra=[];
+  for(const key of ['at','from']){
+    const sha=params.get(key);
+    if(!sha||repo.hist.some(c=>c.sha===sha)||extra.some(c=>c.sha===sha))continue;
+    if(!/^[a-f0-9]{40}$/.test(sha))throw Error('Invalid comparison revision.');
+    const data=await api(repo.name,'/commits/'+sha,signal);
+    if(data.sha!==sha)throw Error('Comparison revision unavailable.');
+    extra.push({sha,author:data.author?.login||data.commit.author.name,msg:data.commit.message.split('\n')[0].slice(0,180),date:data.commit.author.date});
+  }
+  repo.hist.push(...extra.sort((a,b)=>b.date.localeCompare(a.date)));
 }
 export async function revision(repo,index,signal){
   const c=repo.hist[index];
@@ -66,6 +81,7 @@ export async function scan(repo,files,signal,report){
     .sort((a,b)=>a.path.split('/').length-b.path.split('/').length)
     .filter(f=>{if(f.size>budget)return false;budget-=f.size;return true})
     .slice(0,repo.local?1200:96);
+  const parser=analyzer(repo,paths,signal);
   let next=0,done=0;
   async function worker(){
     while(next<todo.length){
@@ -73,15 +89,13 @@ export async function scan(repo,files,signal,report){
       const f=todo[next++];
       f.tried=true;
       try{
-        const text=await readText(repo,f,signal);
-        signal.throwIfAborted();
-        f.stats=inspect(f.path,text,paths);
+        f.stats=await parser.run(f,()=>readText(repo,f,signal));
       }catch(err){if(signal.aborted)throw err;}
       report(++done,todo.length);
       if(done%12===0)await new Promise(r=>setTimeout(r,0));
     }
   }
-  await Promise.all(Array.from({length:4},worker));
+  try{await Promise.all(Array.from({length:4},worker))}finally{parser.close()}
 }
 
 export function localRepo(entries,name){
@@ -89,17 +103,29 @@ export function localRepo(entries,name){
   if(!items.length)throw Error('No project files found.');
   const root=items[0].path.split('/')[0]+'/';
   const prefix=items.every(e=>e.path.startsWith(root))?root:'';
-  const readers=new Map(),tree=[];
+  const readers=new Map(),tree=[];let historyFile;
   for(const e of items){
     const path=e.path.slice(prefix.length);
+    if(path==='.codeatlas-history.json'){historyFile=e;continue}
     if(!path||readers.has(path))continue;
     readers.set(path,e.read);tree.push([path,e.size,'']);
     if(tree.length===MAX_FILES)break;
   }
-  return {name:prefix.slice(0,-1)||name,local:true,readers,branch:'local',stats:new Map(),
+  if(!tree.length)throw Error('No project files found.');
+  return {historyFile,name:prefix.slice(0,-1)||name,local:true,readers,branch:'local',stats:new Map(),
     hist:[{tree,partial:items.length>MAX_FILES,sha:'local'}]};
 }
 
+export async function withHistory(repo){
+  if(!repo.historyFile||repo.historyFile.size>32*1024*1024)return repo;
+  const hist=JSON.parse(await repo.historyFile.read());
+  if(!Array.isArray(hist)||!hist.length||!hist.every(c=>/^[a-f0-9]{40,64}$/.test(c.sha)&&typeof c.date==='string'&&typeof c.msg==='string'&&typeof c.author==='string'&&Array.isArray(c.tree)&&c.tree.length<=MAX_FILES&&c.tree.every(row=>Array.isArray(row)&&typeof row[0]==='string'&&Number.isSafeInteger(row[1])&&row[1]>=0&&typeof row[2]==='string')))throw Error('Invalid local history file.');
+  for(const c of hist)c.tree=c.tree.filter(row=>!excluded.test(row[0]));
+  repo.hist[0]={...repo.hist[0],author:'Local',date:'Workspace',msg:'Current folder',tree:repo.hist[0].tree.map(([p,size])=>[p,size,'local'])};
+  // The worktree has no Git object IDs. Compare only recorded revisions.
+  repo.recorded=hist;
+  return repo;
+}
 export function folderRepo(files){
   return localRepo([...files].map(f=>({path:f.webkitRelativePath||f.name,size:f.size,read:()=>f.text()})),'Local folder');
 }
