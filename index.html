@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b101b">
+<meta name="description" content="Turn a repository into a 3D city. Explore folders, trace imports and compare commits in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CodeAtlas — Repository explorer</title>
+<link rel="icon" href="./mark.svg">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="./mark.svg" width="35" alt="">CodeAtlas</div>
+  <div class="divider"></div>
+  <button id="repo" class="plain" title="Switch repository"><i data-i="github"></i><span id="owner"></span><strong id="project">packetforge</strong><i data-i="down"></i></button>
+  <span class="fill"></span>
+  <button id="help" class="plain" title="How to explore (?)" aria-label="How to explore"><i data-i="help"></i></button>
+  <button id="share" class="soft" aria-label="Share repository view"><i data-i="share"></i><span>Share</span></button>
+  <button id="open" class="primary" aria-label="Open repository"><i data-i="plus"></i><span>Open repository</span></button>
+</header>
+<main>
+  <div id="shade" hidden></div>
+  <aside id="explorer">
+    <div class="sideTop">
+      <div class="row"><h1>Explorer</h1><span class="fill"></span><button id="hide" class="plain" title="Hide explorer" aria-label="Hide explorer"><i data-i="sidebar"></i></button></div>
+      <label class="search"><i data-i="search"></i><input id="search" type="search" placeholder="Search files…" autocomplete="off" aria-label="Search files"><kbd>/</kbd></label>
+    </div>
+    <div class="row branch"><i data-i="branch"></i><span id="branch">main</span><span class="fill"></span><span id="total"></span><button class="plain" id="fold" title="Collapse folders" aria-label="Collapse folders"><i data-i="collapse"></i></button></div>
+    <nav id="tree" aria-label="Repository files"></nav>
+    <section id="summary"></section>
+  </aside>
+  <section id="stage" aria-label="Interactive city">
+    <canvas id="canvas" tabindex="0" aria-label="3D repository. Use arrow keys to rotate, plus or minus to zoom and 0 to reset. Select files from Explorer."></canvas>
+    <button id="show" class="float" title="Show explorer" aria-label="Show explorer"><i data-i="sidebar"></i></button>
+    <div class="tabs float">
+      <button data-mode="city" aria-pressed="true"><i data-i="city"></i>City</button>
+      <button data-mode="imports"><i data-i="links"></i>Imports</button>
+      <button data-mode="history"><i data-i="history"></i>History</button>
+    </div>
+    <button id="layers" class="float" aria-label="Map settings" title="Map settings"><i data-i="layers"></i></button>
+    <div id="options" class="float" hidden>
+      <h3>Map settings</h3>
+      <label>Color by<select id="color"><option value="folder">Folder</option><option value="lang">File type</option></select></label>
+      <label>Height by<select id="height"><option value="size">File size</option><option value="lines">Lines</option><option value="links">Connections</option><option value="score">Complexity</option></select></label>
+      <label>Show labels<input type="checkbox" id="labels" checked></label>
+      <button id="save" class="soft"><i data-i="download"></i>Save image</button>
+    </div>
+    <div id="tip" hidden></div>
+    <div class="controls float">
+      <button id="move" aria-pressed="false" aria-label="Pan mode" title="Pan mode"><i data-i="hand"></i></button>
+      <button id="in" aria-label="Zoom in" title="Zoom in"><i data-i="plus"></i></button>
+      <button id="out" aria-label="Zoom out" title="Zoom out"><i data-i="minus"></i></button>
+      <button id="home" aria-label="Reset camera" title="Reset camera (0)"><i data-i="fit"></i></button>
+    </div>
+    <div id="hints"><span><i data-i="orbit"></i>Drag to orbit</span><span><i data-i="hand"></i>Shift + drag to pan</span><span><i data-i="mouse"></i>Scroll to zoom</span></div>
+    <div id="guidance" hidden></div>
+    <section id="timeline" class="float" hidden>
+      <div class="row"><button class="plain" id="older" aria-label="Older commit"><i data-i="left"></i></button><input type="range" id="range" aria-label="Commit timeline" min="0"><button class="plain" id="newer" aria-label="Newer commit"><i data-i="right"></i></button></div>
+      <div id="revision"></div>
+      <div class="row"><span>Compare to</span><select id="baseline" aria-label="Compare to"></select><span class="fill"></span><button class="plain" id="changes"></button></div>
+    </section>
+    <div id="status" role="status" hidden></div>
+    <aside id="detail" hidden></aside>
+  </section>
+</main>
+<footer><span class="signal"></span><span id="origin">Loading snapshot</span><span class="divider"></span><span id="revisionId"></span><span class="fill"></span><span id="metrics"></span><a href="https://github.com/404MigzNotFound/codeatlas" target="_blank" rel="noopener"><i data-i="github"></i>GitHub<i data-i="external"></i></a></footer>
+<dialog id="openDialog">
+  <div class="row"><h2>Open repository</h2><span class="fill"></span><button class="plain close" aria-label="Close"><i data-i="x"></i></button></div>
+  <p>Paste a public GitHub link or choose a project on your device.</p>
+  <form id="load"><label for="address">GitHub repository</label><div class="row"><input id="address" autocomplete="off" placeholder="owner/repository" required><button class="primary">Explore<i data-i="right"></i></button></div></form>
+  <div class="row samples"><button id="demo" class="soft">PacketForge demo</button><button id="skill" class="soft">Skillgrid</button><button id="self" class="soft">CodeAtlas</button></div>
+  <hr>
+  <div class="row local"><button class="soft" id="folder"><i data-i="folder"></i>Choose folder</button><button class="soft" id="zip"><i data-i="archive"></i>Open ZIP</button></div>
+  <input type="file" id="folderInput" webkitdirectory multiple hidden><input type="file" id="zipInput" accept=".zip" hidden>
+  <p class="small">Local files stay on this device. Up to 3,000 files per map. GitHub request limits apply to online imports.</p>
+  <div id="error" role="status"></div>
+</dialog>
+<dialog id="reader"><div class="row"><h2 id="heading"></h2><span class="fill"></span><button class="plain close" aria-label="Close"><i data-i="x"></i></button></div><div id="content"></div></dialog>
+<noscript>Enable JavaScript to explore a repository.</noscript>
+</body>
+</html>

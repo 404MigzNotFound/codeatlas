@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 340" width="1160" height="340" role="img" aria-label="CodeAtlas, an interactive city of source files">
+<defs>
+ <radialGradient id="sky" cx=".72" cy=".31" r=".67"><stop stop-color="#1b3055"/><stop offset="1" stop-color="#0b1323"/></radialGradient>
+ <pattern id="grid" width="84" height="44" patternUnits="userSpaceOnUse"><path d="M0 0 84 44M0 44 84 0" stroke="#7daefa" opacity=".1"/></pattern>
+ <g id="tower" fill="currentColor">
+ <path d="M-14 0 0-7 14 0V60L0 67-14 60Z"/>
+ <path d="M-14 0 0 7V67L-14 60Z" fill="#071734" opacity=".44"/>
+ <path d="M14 0 0 7V67L14 60Z" fill="#061335" opacity=".72"/>
+ <path d="M-14 0 0-7 14 0 0 7Z" stroke="#fff" stroke-width=".6" stroke-opacity=".55"/>
+ <path d="M-9 0 0-4.5 9 0 0 4.5Z" fill="#172548" opacity=".35"/>
+ <path d="M-12 6 0 12 12 6M-12 12 0 18 12 12M-12 18 0 24 12 18M-12 24 0 30 12 24M-12 30 0 36 12 30M-12 36 0 42 12 36M-12 42 0 48 12 42M-12 48 0 54 12 48M-12 54 0 60 12 54" stroke="currentColor" stroke-width="2" fill="none" stroke-dasharray="4 2 2 2"/>
+ </g>
+</defs>
+<rect width="1160" height="340" rx="14" fill="url(#sky)"/>
+<path fill="url(#grid)" d="M350 0h810v340H350z"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#f3f7ff">
+<svg x="60" y="68" width="48" height="51" viewBox="0 0 36 38">
+ <path fill="#7aabff" d="m2 11 16-9 16 9-8 4.6-8-4.7-8 4.7z"/>
+ <path fill="#53dcff" d="m2 14 7.6 4.4v5l7 4.1V36L2 27.4z"/>
+ <path fill="#8584ff" d="M34 14v13.4L19.4 36v-8.5l7-4.1v-5z"/>
+ <path fill="#c9f3ff" d="m12 17.4 6-3.5 6 3.5v5l-6 3.5-6-3.5z"/>
+</svg>
+
+<text x="55" y="192" font-size="68" font-weight="700" letter-spacing="-3">CodeAtlas</text>
+<text x="60" y="240" fill="#b2c9e9" font-size="24">Explore your repository as a 3D city.</text>
+</g>
+<g transform="translate(817 60)"><path d="M0 0 253 126 0 252-253 126Z" fill="#0d1929" stroke="#526f92" stroke-width="2"/>
+<use href="#tower" color="#56d8ff" transform="translate(-22 7) scale(0.53 0.18)"/>
+<use href="#tower" color="#56d8ff" transform="translate(-41 10) scale(0.49 0.30)"/>
+<use href="#tower" color="#56d8ff" transform="translate(1 16) scale(0.54 0.22)"/>
+<use href="#tower" color="#56d8ff" transform="translate(-61 21) scale(0.52 0.27)"/>
+<use href="#tower" color="#56d8ff" transform="translate(-18 26) scale(0.53 0.22)"/>
+<use href="#tower" color="#56d8ff" transform="translate(24 27) scale(0.54 0.23)"/>
+<use href="#tower" color="#56d8ff" transform="translate(-38 38) scale(0.55 0.18)"/>
+<use href="#tower" color="#56d8ff" transform="translate(4 37) scale(0.50 0.22)"/>
+<use href="#tower" color="#56d8ff" transform="translate(46 39) scale(0.57 0.22)"/>
+<use href="#tower" color="#56d8ff" transform="translate(-69 40) scale(0.50 0.22)"/>
+<use href="#tower" color="#56d8ff" transform="translate(-15 47) scale(0.47 0.22)"/>
+<use href="#tower" color="#56d8ff" transform="translate(27 32) scale(0.55 0.50)"/>
+<use href="#tower" color="#a58aff" transform="translate(-114 40) scale(0.57 0.37)"/>
+<use href="#tower" color="#56d8ff" transform="translate(69 49) scale(0.55 0.23)"/>
+<use href="#tower" color="#56d8ff" transform="translate(-46 53) scale(0.48 0.18)"/>
+<use href="#tower" color="#a58aff" transform="translate(-96 43) scale(0.53 0.47)"/>
+<use href="#tower" color="#56d8ff" transform="translate(8 40) scale(0.49 0.53)"/>
+<use href="#tower" color="#56d8ff" transform="translate(50 59) scale(0.48 0.23)"/>
+<use href="#tower" color="#a58aff" transform="translate(-140 38) scale(0.56 0.62)"/>
+<use href="#tower" color="#56d8ff" transform="translate(92 63) scale(0.54 0.20)"/>
+<use href="#tower" color="#56d8ff" transform="translate(-23 59) scale(0.48 0.28)"/>
+<use href="#tower" color="#a58aff" transform="translate(-78 61) scale(0.54 0.32)"/>
+<use href="#tower" color="#56d8ff" transform="translate(30 70) scale(0.48 0.22)"/>
+<use href="#tower" color="#a58aff" transform="translate(-121 61) scale(0.51 0.38)"/>
+<use href="#tower" color="#56d8ff" transform="translate(72 58) scale(0.48 0.45)"/>
+<use href="#tower" color="#56d8ff" transform="translate(0 74) scale(0.48 0.22)"/>
+<use href="#tower" color="#a58aff" transform="translate(-165 64) scale(0.53 0.38)"/>
+<use href="#tower" color="#a58aff" transform="translate(-60 49) scale(0.49 0.67)"/>
+<use href="#tower" color="#ffae62" transform="translate(120 63) scale(0.50 0.45)"/>
+<use href="#tower" color="#a58aff" transform="translate(-103 74) scale(0.52 0.32)"/>
+<use href="#tower" color="#56d8ff" transform="translate(53 82) scale(0.57 0.20)"/>
+<use href="#tower" color="#a58aff" transform="translate(-147 65) scale(0.55 0.52)"/>
+<use href="#tower" color="#56d8ff" transform="translate(22 86) scale(0.52 0.20)"/>
+<use href="#tower" color="#ffae62" transform="translate(138 69) scale(0.51 0.50)"/>
+<use href="#tower" color="#a58aff" transform="translate(-190 59) scale(0.49 0.68)"/>
+<use href="#tower" color="#ffae62" transform="translate(97 77) scale(0.52 0.40)"/>
+<use href="#tower" color="#a58aff" transform="translate(-85 84) scale(0.54 0.30)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-32 88) scale(0.55 0.25)"/>
+<use href="#tower" color="#a58aff" transform="translate(-128 73) scale(0.53 0.55)"/>
+<use href="#tower" color="#a58aff" transform="translate(-172 79) scale(0.50 0.50)"/>
+<use href="#tower" color="#ffae62" transform="translate(115 84) scale(0.50 0.43)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-14 93) scale(0.52 0.32)"/>
+<use href="#tower" color="#a58aff" transform="translate(-215 98) scale(0.54 0.25)"/>
+<use href="#tower" color="#ffae62" transform="translate(75 93) scale(0.50 0.33)"/>
+<use href="#tower" color="#659dff" transform="translate(163 69) scale(0.50 0.75)"/>
+<use href="#tower" color="#a58aff" transform="translate(-110 97) scale(0.53 0.30)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-57 102) scale(0.53 0.23)"/>
+<use href="#tower" color="#a58aff" transform="translate(-154 80) scale(0.54 0.63)"/>
+<use href="#tower" color="#50dfb0" transform="translate(4 101) scale(0.50 0.33)"/>
+<use href="#tower" color="#a58aff" transform="translate(-197 101) scale(0.58 0.35)"/>
+<use href="#tower" color="#ffae62" transform="translate(93 89) scale(0.54 0.55)"/>
+<use href="#tower" color="#659dff" transform="translate(180 84) scale(0.57 0.63)"/>
+<use href="#tower" color="#ffae62" transform="translate(52 95) scale(0.48 0.48)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-39 93) scale(0.58 0.53)"/>
+<use href="#tower" color="#659dff" transform="translate(137 116) scale(0.52 0.17)"/>
+<use href="#tower" color="#a58aff" transform="translate(-135 100) scale(0.52 0.45)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-82 98) scale(0.56 0.52)"/>
+<use href="#tower" color="#a58aff" transform="translate(-179 108) scale(0.53 0.38)"/>
+<use href="#tower" color="#659dff" transform="translate(198 91) scale(0.48 0.67)"/>
+<use href="#tower" color="#ffae62" transform="translate(70 104) scale(0.48 0.48)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-21 118) scale(0.50 0.27)"/>
+<use href="#tower" color="#659dff" transform="translate(155 96) scale(0.52 0.65)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-65 101) scale(0.53 0.62)"/>
+<use href="#tower" color="#659dff" transform="translate(215 102) scale(0.52 0.63)"/>
+<use href="#tower" color="#a58aff" transform="translate(-161 109) scale(0.50 0.52)"/>
+<use href="#tower" color="#ffae62" transform="translate(38 113) scale(0.52 0.45)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-108 127) scale(0.52 0.23)"/>
+<use href="#tower" color="#659dff" transform="translate(172 92) scale(0.53 0.87)"/>
+<use href="#tower" color="#f580b8" transform="translate(102 100) scale(0.54 0.73)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-47 135) scale(0.51 0.18)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-90 123) scale(0.54 0.45)"/>
+<use href="#tower" color="#f7d472" transform="translate(-2 141) scale(0.50 0.18)"/>
+<use href="#tower" color="#659dff" transform="translate(190 104) scale(0.56 0.82)"/>
+<use href="#tower" color="#f580b8" transform="translate(119 124) scale(0.52 0.48)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-133 141) scale(0.48 0.22)"/>
+<use href="#tower" color="#f580b8" transform="translate(76 142) scale(0.55 0.25)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-72 146) scale(0.57 0.22)"/>
+<use href="#tower" color="#f7d472" transform="translate(16 153) scale(0.50 0.13)"/>
+<use href="#tower" color="#f580b8" transform="translate(137 142) scale(0.52 0.33)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-115 150) scale(0.48 0.22)"/>
+<use href="#tower" color="#f580b8" transform="translate(93 132) scale(0.50 0.57)"/>
+<use href="#tower" color="#f7d472" transform="translate(-15 158) scale(0.48 0.15)"/>
+<use href="#tower" color="#f7d472" transform="translate(33 159) scale(0.49 0.17)"/>
+<use href="#tower" color="#f580b8" transform="translate(154 145) scale(0.56 0.42)"/>
+<use href="#tower" color="#50dfb0" transform="translate(-97 151) scale(0.49 0.35)"/>
+<use href="#tower" color="#f580b8" transform="translate(111 157) scale(0.55 0.28)"/>
+<use href="#tower" color="#f7d472" transform="translate(3 166) scale(0.50 0.17)"/>
+<use href="#tower" color="#f7d472" transform="translate(51 142) scale(0.53 0.60)"/>
+<use href="#tower" color="#51ddd9" transform="translate(-51 152) scale(0.52 0.45)"/>
+<use href="#tower" color="#f580b8" transform="translate(128 144) scale(0.55 0.65)"/>
+<use href="#tower" color="#f7d472" transform="translate(20 175) scale(0.53 0.17)"/>
+<use href="#tower" color="#51ddd9" transform="translate(-70 133) scale(0.57 0.93)"/>
+<use href="#tower" color="#51ddd9" transform="translate(-27 133) scale(0.54 0.97)"/>
+<use href="#tower" color="#8ca6d6" transform="translate(76 182) scale(0.56 0.17)"/>
+<use href="#tower" color="#51ddd9" transform="translate(-46 174) scale(0.57 0.45)"/>
+<use href="#tower" color="#8ca6d6" transform="translate(94 176) scale(0.59 0.42)"/>
+<use href="#tower" color="#51ddd9" transform="translate(-3 176) scale(0.48 0.45)"/>
+<use href="#tower" color="#8ca6d6" transform="translate(50 175) scale(0.51 0.52)"/>
+<use href="#tower" color="#51ddd9" transform="translate(-23 160) scale(0.49 0.87)"/>
+<use href="#tower" color="#8ca6d6" transform="translate(67 176) scale(0.51 0.65)"/>
+<use href="#tower" color="#ea8790" transform="translate(10 203) scale(0.71 0.33)"/>
+<use href="#tower" color="#b8dd73" transform="translate(32 185) scale(0.66 0.82)"/>
+</g></svg>
